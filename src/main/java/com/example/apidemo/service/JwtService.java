@@ -41,8 +41,14 @@ import java.util.stream.Collectors;
 @Service
 public class JwtService {
 
-    @Value("${app.jwt.secret}")
-    private String jwtSecret;
+    private final SecretKey signingKey;
+
+    public JwtService(@Value("${app.jwt.secret:}") String configuredKey) {
+        // Keep one key per application instance so tokens survive across requests.
+        signingKey = configuredKey.isBlank()
+                ? Jwts.SIG.HS256.key().build()
+                : Keys.hmacShaKeyFor(Decoders.BASE64.decode(configuredKey));
+    }
 
     @Value("${app.jwt.expiration-ms}")
     private long jwtExpirationMs;
@@ -82,7 +88,7 @@ public class JwtService {
                 .subject(subject)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey())  // Signs with HMAC-SHA256
+                .signWith(signingKey)
                 .compact();
     }
 
@@ -118,7 +124,7 @@ public class JwtService {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -131,10 +137,5 @@ public class JwtService {
     public Map<String, Object> decodePayload(String token) {
         Claims claims = extractAllClaims(token);
         return new HashMap<>(claims);
-    }
-
-    private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
-        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

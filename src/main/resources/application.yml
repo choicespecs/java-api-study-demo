@@ -33,8 +33,8 @@ spring:
 # ============================================================
 app:
   jwt:
-    # 256-bit base64-encoded key — DEMO ONLY, rotate in production!
-    secret: "dGhpcy1pcy1hLTI1Ni1iaXQtandrLXNlY3JldC1mb3ItZGVtby1wdXJwb3Nlcw=="
+    # Leave empty for a new local demo key on each startup.
+    secret: "${JWT_SECRET:}"
     expiration-ms: 900000          # Access token: 15 minutes
     refresh-expiration-ms: 86400000 # Refresh token: 24 hours
 

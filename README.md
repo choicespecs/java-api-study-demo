@@ -26,6 +26,10 @@ H2 connection: JDBC URL `jdbc:h2:mem:apidemodb`, user `sa`, password `password`.
 
 ---
 
+## JWT signing key
+
+By default, the demo generates a random signing key at startup. Signing in again is required after a restart. For multiple instances or persistent sessions, supply the same private `JWT_SECRET` through your secret manager. Use at least 32 cryptographically random bytes encoded as Base64. Never reuse a key from the repository history.
+
 ## Demo Credentials
 
 ### Users (Basic Auth and JWT)
